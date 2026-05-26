@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LONGVX UI 静态总览</title>
+  <style>
+    :root {
+      --color-primary: #5A2E88;
+      --color-primary-soft: #F4EFFA;
+      --color-primary-strong: #432066;
+      --color-info: #287DF5;
+      --color-info-soft: #EEF5FF;
+      --color-rise: #D9363E;
+      --color-fall: #16A05D;
+      --color-neutral: #6B7280;
+      --color-page: #F6F7FA;
+      --color-card: #FFFFFF;
+      --color-surface: #F2F3F7;
+      --color-line: #E8EAF0;
+      --color-border: #D9DEE8;
+      --color-text: #1F2329;
+      --color-text-secondary: #6B7280;
+      --color-text-muted: #9CA3AF;
+      --color-white: #FFFFFF;
+      --color-warning: #D99000;
+      --shadow-card: 0 8px 24px rgba(31, 35, 41, .06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: #e8ebf1;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--color-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .phone {
+      width: min(100%, 430px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--color-card);
+      box-shadow: 0 0 0 1px rgba(31, 35, 41, .05), 0 24px 70px rgba(31, 35, 41, .12);
+      padding-bottom: 76px;
+      overflow: hidden;
+    }
+
+    .preview-switcher {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-line);
+      padding: 10px 12px;
+    }
+
+    .switcher-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .switcher-title b {
+      color: var(--color-text);
+      font-size: 13px;
+    }
+
+    .screen-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .screen-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen-tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-text-secondary);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .screen-tab.active {
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+
+    .screen {
+      display: none;
+      min-height: calc(100vh - 150px);
+      background: var(--color-card);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .page-bg {
+      background: var(--color-page);
+    }
+
+    .head {
+      padding: 24px 20px 12px;
+      background: var(--color-card);
+    }
+
+    .head.compact {
+      padding-top: 18px;
+    }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .head p {
+      margin: 7px 0 0;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .back {
+      border: 0;
+      background: var(--color-surface);
+      color: var(--color-text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      padding: 0 20px 8px;
+      background: var(--color-card);
+    }
+
+    .tab-item {
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      color: var(--color-text-secondary);
+      padding: 8px 18px;
+      font-size: 14px;
+    }
+
+    .tab-item.active {
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      font-weight: 700;
+    }
+
+    .section-head,
+    .band-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 18px 20px 0;
+    }
+
+    .section-head h2,
+    .band-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 780;
+      letter-spacing: 0;
+    }
+
+    .section-head span,
+    .band-head span {
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .h-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 14px 20px 22px;
+      scrollbar-width: none;
+    }
+
+    .h-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quote-card {
+      flex: 0 0 128px;
+      min-height: 98px;
+      padding: 14px;
+      border: 1px solid var(--color-line);
+      border-radius: 10px;
+      background: var(--color-card);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .quote-card h3,
+    .feature-card h3,
+    .product-card h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 780;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quote-card strong,
+    .feature-card strong,
+    .product-card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .quote-card span,
+    .feature-card span,
+    .product-card span {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .rise {
+      color: var(--color-rise);
+    }
+
+    .fall {
+      color: var(--color-fall);
+    }
+
+    .feature-head {
+      padding: 6px 20px 0;
+    }
+
+    .feature-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 780;
+    }
+
+    .feature-hero {
+      min-height: 96px;
+      margin-top: 10px;
+      padding: 16px 154px 0 0;
+      color: var(--color-warning);
+      font-size: 23px;
+      line-height: 1.15;
+      font-weight: 780;
+      background: url("jitz.png") right bottom / 140px auto no-repeat;
+    }
+
+    .feature-card {
+      flex: 0 0 144px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--color-surface);
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .band-head {
+      margin-top: 4px;
+      padding: 18px 20px 8px;
+      background: var(--color-primary-soft);
+    }
+
+    .search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 12px 20px 0;
+      height: 44px;
+      padding: 0 16px 0 42px;
+      border-radius: 8px;
+      background: var(--color-surface);
+      box-shadow: var(--shadow-card);
+      color: var(--color-text-muted);
+      font-size: 13px;
+    }
+
+    .search::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--color-text-muted);
+      border-radius: 50%;
+    }
+
+    .search::after {
+      content: "";
+      position: absolute;
+      left: 29px;
+      top: 26px;
+      width: 8px;
+      height: 2px;
+      background: var(--color-text-muted);
+      transform: rotate(45deg);
+    }
+
+    .table-head,
+    .stock-row {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr .9fr;
+      gap: 10px;
+      align-items: center;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .table-head {
+      margin: 16px 20px 8px;
+      color: var(--color-text-muted);
+    }
+
+    .stock-list {
+      padding: 0 20px 24px;
+    }
+
+    .stock-row {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .stock-row li:nth-child(2),
+    .stock-row li:nth-child(3),
+    .table-head li:nth-child(2),
+    .table-head li:nth-child(3) {
+      text-align: right;
+    }
+
+    .stock-name {
+      position: relative;
+      padding-left: 9px;
+      margin-bottom: 4px;
+      font-size: 15px;
+      font-weight: 780;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stock-name::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 2px;
+      height: 14px;
+      background: var(--color-neutral);
+      transform: translateY(-50%);
+    }
+
+    .muted {
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .price {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 780;
+      font-size: 15px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 30;
+      width: min(100%, 430px);
+      transform: translateX(-50%);
+      display: flex;
+      height: 64px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-line);
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(10px);
+    }
+
+    .bottom-bar button {
+      width: 25%;
+      border: 0;
+      background: transparent;
+      color: var(--color-text-muted);
+      text-align: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .bottom-bar b {
+      display: block;
+      margin: 0 auto 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      line-height: 22px;
+      font-size: 12px;
+    }
+
+    .bottom-bar button.active {
+      color: var(--color-text);
+      font-weight: 760;
+    }
+
+    .bottom-bar button.active b {
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+    }
+
+    .hero {
+      margin: 16px 20px 0;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--color-primary);
+      color: var(--color-white);
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 13px;
+    }
+
+    .card-stack {
+      display: grid;
+      gap: 12px;
+      padding: 14px 20px 8px;
+    }
+
+    .line-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 78px;
+      padding: 16px;
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      background: var(--color-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    .line-card h3,
+    .tile h3,
+    .asset-card h3,
+    .form-card h3,
+    .news-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 780;
+    }
+
+    .line-card p,
+    .tile p,
+    .asset-card p,
+    .form-card p,
+    .news-card p {
+      margin: 6px 0 0;
+      color: var(--color-text-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .arrow {
+      color: var(--color-text-muted);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 14px 20px 20px;
+    }
+
+    .tile {
+      min-height: 96px;
+      padding: 14px 10px;
+      border-radius: 12px;
+      background: var(--color-surface);
+      text-align: center;
+    }
+
+    .tile b {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-size: 14px;
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 22px;
+      margin: 8px 20px 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .subtabs span {
+      position: relative;
+      padding: 12px 0;
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+
+    .subtabs .active {
+      color: var(--color-primary);
+      font-weight: 780;
+    }
+
+    .subtabs .active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--color-primary);
+    }
+
+    .timeline {
+      padding: 10px 20px 28px;
+    }
+
+    .timeline article {
+      position: relative;
+      padding: 14px 0 14px 18px;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .timeline article::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 23px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-neutral);
+    }
+
+    .timeline time {
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .timeline p {
+      margin: 7px 0 0;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .asset-card {
+      margin: 14px 20px 0;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--color-primary-soft);
+      box-shadow: var(--shadow-card);
+    }
+
+    .asset-card strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 26px;
+      letter-spacing: 0;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .metric {
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .metric b {
+      display: block;
+      margin-top: 5px;
+      color: var(--color-text);
+      font-size: 15px;
+    }
+
+    .form-card {
+      margin: 14px 20px 0;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--color-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 52px;
+      border-bottom: 1px solid var(--color-line);
+      color: var(--color-text-secondary);
+      font-size: 13px;
+    }
+
+    .field input,
+    .field .fake-input {
+      border: 0;
+      outline: 0;
+      text-align: right;
+      width: 55%;
+      background: transparent;
+      color: var(--color-text);
+      font-weight: 760;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      min-height: 46px;
+      margin-top: 18px;
+      background: var(--color-primary);
+      color: var(--color-white);
+      font-weight: 780;
+      cursor: pointer;
+    }
+
+    .btn.rise-bg {
+      background: var(--color-rise);
+    }
+
+    .btn.fall-bg {
+      background: var(--color-fall);
+    }
+
+    .segmented {
+      display: flex;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--color-surface);
+    }
+
+    .segmented span {
+      width: 100%;
+      padding: 8px 0;
+      border-radius: 8px;
+      text-align: center;
+      color: var(--color-text-muted);
+      font-size: 13px;
+    }
+
+    .segmented .active {
+      background: var(--color-card);
+      color: var(--color-text);
+      font-weight: 780;
+      box-shadow: var(--shadow-card);
+    }
+
+    .chart {
+      height: 230px;
+      margin: 14px 20px 0;
+      border-radius: 12px;
+      background:
+        linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 100% 46px,
+        linear-gradient(90deg, var(--color-line) 1px, transparent 1px) 0 0 / 64px 100%,
+        var(--color-card);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart::before {
+      content: "";
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 88px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent 0 3%, var(--color-rise) 3% 10%, transparent 10% 15%, var(--color-fall) 15% 24%, transparent 24% 30%, var(--color-rise) 30% 43%, transparent 43% 49%, var(--color-rise) 49% 60%, transparent 60% 67%, var(--color-fall) 67% 74%, transparent 74% 80%, var(--color-rise) 80% 100%);
+      transform: rotate(-9deg);
+      transform-origin: left;
+    }
+
+    .chart-bars {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 70px;
+    }
+
+    .chart-bars span {
+      width: 8px;
+      border-radius: 4px 4px 0 0;
+      background: var(--color-rise);
+      opacity: .82;
+    }
+
+    .chart-bars span:nth-child(even) {
+      background: var(--color-fall);
+    }
+
+    .detail-price {
+      margin: 8px 20px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .detail-price strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1.05;
+    }
+
+    .detail-price p {
+      margin: 6px 0 0;
+      font-size: 13px;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 20px 0;
+    }
+
+    .kv {
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      font-size: 11px;
+    }
+
+    .kv b {
+      display: block;
+      margin-top: 5px;
+      color: var(--color-text);
+      font-size: 13px;
+    }
+
+    .bottom-action {
+      position: sticky;
+      bottom: 64px;
+      display: flex;
+      gap: 12px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--color-line);
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(10px);
+    }
+
+    .icon-btn {
+      width: 50px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--color-surface);
+      color: var(--color-warning);
+      font-weight: 780;
+    }
+
+    .bottom-action .btn {
+      margin-top: 0;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quick-grid button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--color-info-soft);
+      color: var(--color-text);
+      padding: 8px 4px;
+      font-size: 12px;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--color-line);
+      font-size: 14px;
+    }
+
+    .switch {
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--color-primary);
+      position: relative;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .login-box {
+      padding: 38px 20px 0;
+    }
+
+    .login-box h1 {
+      margin: 0 0 36px;
+      font-size: 28px;
+    }
+
+    .input-line {
+      display: flex;
+      align-items: center;
+      height: 54px;
+      margin-bottom: 14px;
+      padding: 0 16px;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      color: var(--color-info);
+      font-size: 13px;
+    }
+
+    .record-list {
+      padding: 12px 20px 26px;
+    }
+
+    .record {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--color-line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .record span {
+      display: block;
+      margin-top: 5px;
+      color: var(--color-text-muted);
+      font-size: 12px;
+    }
+
+    .news-card {
+      margin: 14px 20px 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--color-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    .news-body {
+      padding: 16px 20px 30px;
+      line-height: 1.75;
+      color: var(--color-text-secondary);
+      font-size: 14px;
+    }
+
+    @media (min-width: 860px) {
+      body {
+        padding: 24px 0;
+      }
+
+      .phone {
+        min-height: calc(100vh - 48px);
+        border-radius: 22px;
+      }
+
+      .bottom-bar {
+        bottom: 24px;
+        border-radius: 0 0 22px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="preview-switcher">
+      <div class="switcher-title">
+        <b>LONGVX UI 总览</b>
+        <span>静态预览，不连接接口</span>
+      </div>
+      <nav class="screen-tabs" aria-label="页面预览">
+        <button class="screen-tab active" data-screen-target="market">市场首页</button>
+        <button class="screen-tab" data-screen-target="quote">股票详情</button>
+        <button class="screen-tab" data-screen-target="order">买入下单</button>
+        <button class="screen-tab" data-screen-target="trade">交易</button>
+        <button class="screen-tab" data-screen-target="position">持仓</button>
+        <button class="screen-tab" data-screen-target="user">我的</button>
+        <button class="screen-tab" data-screen-target="login">登录</button>
+        <button class="screen-tab" data-screen-target="register">注册</button>
+        <button class="screen-tab" data-screen-target="wallet">充值提现</button>
+        <button class="screen-tab" data-screen-target="ai">AI交易</button>
+        <button class="screen-tab" data-screen-target="finance">智能理财</button>
+        <button class="screen-tab" data-screen-target="news">新闻</button>
+      </nav>
+    </header>
+
+    <section class="screen active" data-screen="market">
+      <div class="head">
+        <h1>市场</h1>
+        <p>日股实时行情</p>
+      </div>
+      <nav class="tabs">
+        <span class="tab-item active">日股</span>
+        <span class="tab-item">美股</span>
+      </nav>
+      <div class="section-head">
+        <h2>市场概览</h2>
+        <span>热门行情</span>
+      </div>
+      <div class="h-scroll">
+        <article class="quote-card" data-jump="quote"><h3>Toyota</h3><span class="rise">+1.82%</span><strong>3,186.00</strong></article>
+        <article class="quote-card" data-jump="quote"><h3>Sony Group</h3><span class="fall">-0.64%</span><strong>13,420.00</strong></article>
+        <article class="quote-card" data-jump="quote"><h3>Nintendo</h3><span class="rise">+2.11%</span><strong>8,732.00</strong></article>
+      </div>
+      <div class="feature-head">
+        <h2>热门公司</h2>
+        <div class="feature-hero">精选股票机会</div>
+      </div>
+      <div class="h-scroll">
+        <article class="feature-card" data-jump="quote"><h3>Mitsubishi UFJ</h3><strong>1,546.50</strong><span class="rise">+1.28%</span></article>
+        <article class="feature-card" data-jump="quote"><h3>Fast Retailing</h3><strong>42,980.00</strong><span class="fall">-0.37%</span></article>
+        <article class="feature-card" data-jump="quote"><h3>SoftBank</h3><strong>9,126.00</strong><span class="rise">+0.92%</span></article>
+      </div>
+      <div class="band-head">
+        <h2>全部行情</h2>
+        <span>搜索股票</span>
+      </div>
+      <div class="search">请输入股票名称/程式码搜索</div>
+      <ul class="table-head"><li>名称</li><li>最新价格</li><li>涨跌幅</li></ul>
+      <div class="stock-list">
+        <ul class="stock-row" data-jump="quote"><li><div class="stock-name">Toyota Motor</div><span class="muted">7203.T</span></li><li><strong class="price rise">3,186.00</strong><span class="muted">3,140.00</span></li><li><strong class="price rise">+58.00</strong><span class="muted">+1.82%</span></li></ul>
+        <ul class="stock-row" data-jump="quote"><li><div class="stock-name">Sony Group</div><span class="muted">6758.T</span></li><li><strong class="price fall">13,420.00</strong><span class="muted">13,510.00</span></li><li><strong class="price fall">-86.00</strong><span class="muted">-0.64%</span></li></ul>
+        <ul class="stock-row" data-jump="quote"><li><div class="stock-name">Nintendo</div><span class="muted">7974.T</span></li><li><strong class="price rise">8,732.00</strong><span class="muted">8,552.00</span></li><li><strong class="price rise">+181.00</strong><span class="muted">+2.11%</span></li></ul>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="quote">
+      <div class="head compact">
+        <div class="head-row">
+          <button class="back" data-jump="market" type="button">‹</button>
+          <div>
+            <h1>Toyota Motor</h1>
+            <p>7203.T · 日股 · 成交量 28.6M</p>
+          </div>
+        </div>
+      </div>
+      <div class="detail-price">
+        <div><strong class="rise">3,186.00</strong><p class="rise">+58.00 (+1.82%)</p></div>
+        <div class="muted">可用余额<br><b>42,180.00</b></div>
+      </div>
+      <div class="kv-row">
+        <div class="kv">今开<b>3,140</b></div>
+        <div class="kv">最高<b>3,198</b></div>
+        <div class="kv">昨收<b>3,128</b></div>
+        <div class="kv">最低<b>3,108</b></div>
+      </div>
+      <nav class="tabs" style="padding-top: 14px;">
+        <span class="tab-item active">1D</span><span class="tab-item">1W</span><span class="tab-item">1M</span><span class="tab-item">1Y</span>
+      </nav>
+      <div class="chart"><div class="chart-bars"><span style="height: 32px"></span><span style="height: 45px"></span><span style="height: 38px"></span><span style="height: 52px"></span><span style="height: 62px"></span><span style="height: 40px"></span><span style="height: 58px"></span><span style="height: 36px"></span><span style="height: 48px"></span><span style="height: 64px"></span><span style="height: 43px"></span><span style="height: 55px"></span></div></div>
+      <div class="section-head"><h2>简介</h2><span>公司资料</span></div>
+      <article class="news-card"><p>Toyota Motor 是日本大型汽车制造商，业务覆盖乘用车、商用车、金融服务与移动出行技术。</p></article>
+      <div class="section-head"><h2>新闻</h2><span>更多</span></div>
+      <section class="timeline">
+        <article><time>09:30</time><p>Toyota 早盘放量上涨，汽车板块整体表现活跃。</p></article>
+        <article><time>10:20</time><p>机构上调全年盈利预期，海外市场需求保持稳定。</p></article>
+      </section>
+      <div class="bottom-action">
+        <button class="icon-btn" type="button">星</button>
+        <button class="btn rise-bg" type="button" data-jump="order">买入 3,186.00</button>
+      </div>
+    </section>
+
+    <section class="screen page-bg" data-screen="order">
+      <div class="head compact">
+        <div class="head-row">
+          <button class="back" data-jump="quote" type="button">‹</button>
+          <div>
+            <h1>买入 Toyota</h1>
+            <p>当前买入价 3,186.00</p>
+          </div>
+        </div>
+      </div>
+      <section class="form-card">
+        <div class="segmented"><span class="active">市单价</span><span>挂单</span></div>
+        <div class="field"><span>最大可买</span><b>120 手</b></div>
+        <div class="quick-grid"><button>全仓<br>120</button><button>1/2<br>60</button><button>1/3<br>40</button><button>1/4<br>30</button></div>
+        <div class="field"><span>交易数量（手）</span><div class="fake-input">20</div></div>
+        <div class="field"><span>预计支付</span><b>63,720.00</b></div>
+        <div class="field"><span>可用余额</span><b>128,640.00</b></div>
+      </section>
+      <section class="form-card">
+        <div class="switch-row"><span>止盈</span><b class="switch"></b></div>
+        <div class="field"><span>止盈价</span><div class="fake-input">3,360.00</div></div>
+        <div class="switch-row"><span>止损</span><b class="switch"></b></div>
+        <div class="field"><span>止损价</span><div class="fake-input">3,060.00</div></div>
+        <button class="btn rise-bg" type="button">确认买入</button>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="trade">
+      <div class="head"><h1>交易</h1><p>资讯、工具和交易入口集中管理</p></div>
+      <nav class="tabs"><span class="tab-item active">日股</span><span class="tab-item">美股</span></nav>
+      <section class="hero"><h2>欢迎！</h2><p>准备好开始你的交易计划</p></section>
+      <section class="card-stack">
+        <article class="line-card" data-jump="news"><div><h3>新闻</h3><p>最新新闻和市场信息</p></div><b class="arrow">›</b></article>
+        <article class="line-card" data-jump="news"><div><h3>经济</h3><p>每日经济形势与数据观察</p></div><b class="arrow">›</b></article>
+      </section>
+      <div class="section-head"><h2>DISCOVER MORE</h2><span>常用功能</span></div>
+      <section class="grid">
+        <article class="tile" data-jump="position"><b>日</b><h3>日内交易</h3><p>快速下单</p></article>
+        <article class="tile" data-jump="finance"><b>理</b><h3>智能理财</h3><p>收益计划</p></article>
+        <article class="tile" data-jump="ai"><b>AI</b><h3>AI交易</h3><p>策略辅助</p></article>
+        <article class="tile"><b>宗</b><h3>大宗交易</h3><p>大额通道</p></article>
+        <article class="tile"><b>新</b><h3>新股申购</h3><p>申购机会</p></article>
+        <article class="tile"><b>自</b><h3>自选关注</h3><p>盯盘列表</p></article>
+      </section>
+      <nav class="subtabs"><span class="active">新闻</span><span>经济</span><span>7×24</span></nav>
+      <section class="timeline">
+        <article><time>09:30</time><p>日经指数高开，汽车与半导体板块表现活跃。</p></article>
+        <article><time>10:15</time><p>市场资金继续流向大型科技股，成交量较前一交易日提升。</p></article>
+        <article><time>11:00</time><p>投资者关注午后政策数据，短线波动可能加大。</p></article>
+      </section>
+    </section>
+
+    <section class="screen page-bg" data-screen="position">
+      <div class="head"><h1>持仓</h1><p>资产与订单状态概览</p></div>
+      <section class="asset-card">
+        <h3>总资产</h3><strong>128,640.00</strong>
+        <div class="metric-grid"><div class="metric">可用资金<b>42,180.00</b></div><div class="metric">冻结资金<b>6,200.00</b></div><div class="metric">总盈亏<b class="rise">+2,340.00</b></div><div class="metric">持仓盈亏<b class="fall">-860.00</b></div></div>
+      </section>
+      <section class="form-card"><div class="head-row"><h3>申请日内交易</h3><span class="muted">申请记录 ›</span></div><div class="field"><span>申请金额</span><div class="fake-input">50,000.00</div></div><button class="btn" type="button">确认</button></section>
+      <nav class="subtabs"><span class="active">持仓</span><span>挂单</span><span>已平仓</span></nav>
+      <div class="stock-list">
+        <ul class="stock-row"><li><div class="stock-name">Toyota Motor</div><span class="muted">7203.T · 20手</span></li><li><strong class="price">63,720</strong><span class="muted">买入额</span></li><li><strong class="price rise">+1,160</strong><span class="muted">+1.82%</span></li></ul>
+        <ul class="stock-row"><li><div class="stock-name">Sony Group</div><span class="muted">6758.T · 5手</span></li><li><strong class="price">67,100</strong><span class="muted">买入额</span></li><li><strong class="price fall">-430</strong><span class="muted">-0.64%</span></li></ul>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="user">
+      <div class="head"><h1>我的</h1><p>账户、安全与资金管理</p></div>
+      <section class="asset-card">
+        <h3>总资产</h3><strong>128,640.00</strong>
+        <div class="metric-grid"><div class="metric">可用资金<b>42,180.00</b></div><div class="metric">盈亏<b class="rise">+2,340.00</b></div></div>
+      </section>
+      <section class="card-stack">
+        <article class="line-card" data-jump="wallet"><h3>提现</h3><b class="arrow">›</b></article>
+        <article class="line-card" data-jump="wallet"><h3>充值</h3><b class="arrow">›</b></article>
+        <article class="line-card"><h3>修改密码</h3><b class="arrow">›</b></article>
+        <article class="line-card"><h3>实名认证</h3><b class="arrow">›</b></article>
+        <article class="line-card"><h3>绑定银行卡</h3><b class="arrow">›</b></article>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="login">
+      <div class="login-box">
+        <h1>登入</h1>
+        <div class="input-line">请输入邮箱</div>
+        <div class="input-line">登入密码</div>
+        <button class="btn" type="button">安全登入</button>
+        <div class="link-row"><span data-jump="register">注册</span><span>忘记密码</span></div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="register">
+      <div class="login-box">
+        <h1>注册</h1>
+        <div class="input-line">邮箱</div>
+        <div class="input-line">密码为6~12比特数位、字母或字符</div>
+        <div class="input-line">请再次确认密码</div>
+        <div class="input-line">邀请码</div>
+        <button class="btn" type="button">安全注册</button>
+        <div class="link-row"><span></span><span data-jump="login">已有账户？登入 ></span></div>
+      </div>
+    </section>
+
+    <section class="screen page-bg" data-screen="wallet">
+      <div class="head"><h1>充值提现</h1><p>资金操作与记录查询</p></div>
+      <nav class="tabs"><span class="tab-item active">充值</span><span class="tab-item">提现</span></nav>
+      <section class="form-card">
+        <h3>USDT 地址</h3>
+        <p>TR7NHq...Lj6t</p>
+        <div class="field"><span>充值网络</span><b>TRC20</b></div>
+        <div class="field"><span>提现金额</span><div class="fake-input">1,000.00</div></div>
+        <button class="btn" type="button">提交</button>
+      </section>
+      <div class="section-head"><h2>记录</h2><span>最近3笔</span></div>
+      <section class="record-list">
+        <div class="record"><div>充值成功<span>2026-05-26 09:20</span></div><b class="rise">+2,000.00</b></div>
+        <div class="record"><div>提现审核中<span>2026-05-25 18:10</span></div><b>500.00</b></div>
+        <div class="record"><div>提现成功<span>2026-05-24 14:45</span></div><b class="fall">-800.00</b></div>
+      </section>
+    </section>
+
+    <section class="screen page-bg" data-screen="ai">
+      <div class="head"><h1>AI交易</h1><p>选择标的、策略参数与自动交易偏好</p></div>
+      <section class="form-card">
+        <h3>创建策略</h3>
+        <div class="field"><span>股票</span><div class="fake-input">Toyota Motor</div></div>
+        <div class="field"><span>投入金额</span><div class="fake-input">20,000.00</div></div>
+        <div class="field"><span>风险偏好</span><b>稳健</b></div>
+        <button class="btn" type="button">提交策略</button>
+      </section>
+      <section class="card-stack">
+        <article class="line-card"><div><h3>低波动趋势策略</h3><p>运行中 · 今日收益 <b class="rise">+1.26%</b></p></div><b class="arrow">›</b></article>
+        <article class="line-card"><div><h3>突破回撤策略</h3><p>暂停 · 累计收益 <b class="fall">-0.42%</b></p></div><b class="arrow">›</b></article>
+      </section>
+    </section>
+
+    <section class="screen page-bg" data-screen="finance">
+      <div class="head"><h1>智能理财</h1><p>周期产品与申购记录</p></div>
+      <section class="card-stack">
+        <article class="line-card"><div><h3>7天稳健计划</h3><p>利率 1.8% · 1000元起购</p></div><button class="screen-tab active" type="button">申购</button></article>
+        <article class="line-card"><div><h3>30天增强计划</h3><p>利率 6.5% · 5000元起购</p></div><button class="screen-tab active" type="button">申购</button></article>
+      </section>
+      <section class="form-card">
+        <h3>申购确认</h3>
+        <div class="field"><span>周期</span><b>30天</b></div>
+        <div class="field"><span>申购金额</span><div class="fake-input">10,000.00</div></div>
+        <div class="field"><span>预计收益</span><b class="rise">650.00</b></div>
+        <button class="btn" type="button">确认申购</button>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="news">
+      <div class="head"><h1>新闻</h1><p>市场动态与经济资讯</p></div>
+      <nav class="subtabs"><span class="active">新闻</span><span>经济</span><span>7×24</span></nav>
+      <article class="news-card"><h3>日经指数高开，汽车与半导体板块领涨</h3><p>09:30 · 市场快讯</p></article>
+      <article class="news-card"><h3>大型科技股成交活跃，资金继续流入核心资产</h3><p>10:15 · 行业观察</p></article>
+      <article class="news-card"><h3>午后数据公布前，短线波动可能加大</h3><p>11:00 · 经济日历</p></article>
+      <div class="news-body">
+        这里展示新闻详情的排版预览。正文采用较舒适的行距，标题、时间和内容层级分明，适合承载市场解读、经济数据说明和公司公告摘要。
+      </div>
+    </section>
+
+    <nav class="bottom-bar">
+      <button class="active" type="button" data-main-target="market"><b>市</b>市场</button>
+      <button type="button" data-main-target="trade"><b>交</b>交易</button>
+      <button type="button" data-main-target="position"><b>仓</b>持仓</button>
+      <button type="button" data-main-target="user"><b>我</b>我的</button>
+    </nav>
+  </main>
+
+  <script>
+    const screenTabs = document.querySelectorAll(".screen-tab[data-screen-target]");
+    const mainTabs = document.querySelectorAll(".bottom-bar button");
+    const screens = document.querySelectorAll(".screen");
+    const jumpers = document.querySelectorAll("[data-jump]");
+
+    function showScreen(name) {
+      screens.forEach((screen) => screen.classList.toggle("active", screen.dataset.screen === name));
+      screenTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.screenTarget === name));
+      mainTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.mainTarget === name));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    screenTabs.forEach((tab) => {
+      tab.addEventListener("click", () => showScreen(tab.dataset.screenTarget));
+    });
+
+    mainTabs.forEach((tab) => {
+      tab.addEventListener("click", () => showScreen(tab.dataset.mainTarget));
+    });
+
+    jumpers.forEach((item) => {
+      item.addEventListener("click", () => showScreen(item.dataset.jump));
+    });
+  </script>
+</body>
+</html>
